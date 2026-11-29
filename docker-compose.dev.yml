@@ -1,0 +1,13 @@
+services:
+  postgres-car:
+    ports:
+      - "5432:5432"
+  postgres-user:
+    ports:
+      - "5433:5432"
+  postgres-order:
+    ports:
+      - "5434:5432"
+  rabbitmq:
+    ports:
+      - "5672:5672"

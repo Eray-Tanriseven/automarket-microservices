@@ -72,7 +72,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		if (path.length() > 1 && path.endsWith("/")) {
 			path = path.substring(0, path.length() - 1);
 		}
-		if (path.startsWith("/api/auth/")) {
+		if ("/actuator/health".equals(path) || path.startsWith("/api/auth/")) {
 			return true;
 		}
 		return HttpMethod.GET.matches(request.getMethod())
