@@ -9,6 +9,7 @@ import com.automarket.order_service.domain.model.OrderStatus;
 import com.automarket.order_service.infrastructure.client.CarClient;
 import com.automarket.order_service.infrastructure.client.CarResponse;
 import com.automarket.order_service.infrastructure.client.CarStatus;
+import com.automarket.order_service.infrastructure.messaging.OrderEventPublisher;
 import com.automarket.order_service.infrastructure.persistence.OrderRepository;
 import feign.FeignException;
 import org.springframework.stereotype.Service;
@@ -26,12 +27,14 @@ public class OrderService {
 
 	private final CarClient carClient;
 	private final OrderRepository orderRepository;
+	private final OrderEventPublisher orderEventPublisher;
 	private final TransactionTemplate transactionTemplate;
 
-	public OrderService(CarClient carClient, OrderRepository orderRepository,
+	public OrderService(CarClient carClient, OrderRepository orderRepository, OrderEventPublisher orderEventPublisher,
 			PlatformTransactionManager transactionManager) {
 		this.carClient = carClient;
 		this.orderRepository = orderRepository;
+		this.orderEventPublisher = orderEventPublisher;
 		this.transactionTemplate = new TransactionTemplate(transactionManager);
 		this.transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 	}
@@ -49,7 +52,9 @@ public class OrderService {
 			persist(carId, buyerEmail, car.price(), OrderStatus.FAILED);
 			throw new CarServiceUnavailableException();
 		}
-		return toResponse(persist(carId, buyerEmail, car.price(), OrderStatus.COMPLETED));
+		Order saved = persist(carId, buyerEmail, car.price(), OrderStatus.COMPLETED);
+		orderEventPublisher.publishOrderCompleted(saved);
+		return toResponse(saved);
 	}
 
 	@Transactional(readOnly = true)
