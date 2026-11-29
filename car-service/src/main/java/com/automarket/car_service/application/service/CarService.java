@@ -47,7 +47,7 @@ public class CarService {
 
 	@Transactional
 	public CarResponse markAsSold(Long id) {
-		Car car = getCar(id);
+		Car car = carRepository.findByIdForUpdate(id).orElseThrow(() -> new CarNotFoundException(id));
 		car.markAsSold();
 		return toResponse(car);
 	}
